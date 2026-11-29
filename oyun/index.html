@@ -600,6 +600,8 @@ body.pOpen #panel{transform:translateY(0) scale(1);opacity:1}
 #escB.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}#escB img{width:40px;height:40px;object-fit:contain}#escB b{display:block;font-size:13px;color:#7cf0a8}#escB small{font-size:11px;color:#c7d2e3}
 #pX{width:44px!important;height:44px!important;min-width:44px;font-size:28px!important;line-height:1!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%!important;background:#ffffff14!important;border:1px solid #ffffff22!important;color:#fff!important;right:6px!important;top:4px!important;padding:0!important}
 #pGrab{min-height:52px}
+.tip.ar{background:#0e1522e6;color:#fff;border:1px solid #f2b33d66;font-weight:700;font-size:12px;padding:7px 12px;border-radius:12px;max-width:min(86vw,320px);text-align:center;box-shadow:0 4px 14px #0007;backdrop-filter:blur(4px)}
+.tip.ar::after{display:none}.tip.ar small{color:#c7d2e3;font-weight:500}
 </style></head><body>
 <div id="app">
   <div id="topO">
@@ -1986,7 +1988,8 @@ function tutTick(){
   tip.innerHTML=st.t+"<small>"+(typeof st.s==="function"?st.s():st.s)+"</small>";tip.style.display="block";
   const tw=tip.offsetWidth,th=tip.offsetHeight,cx=r.left+r.width/2,below=r.top+r.height/2<innerHeight*.55&&st.sel!=="#ar";
   let x=Math.max(8,Math.min(innerWidth-tw-8,cx-tw/2)),y=st.sel==="#ar"?r.top+r.height*.62:below?r.bottom+12:r.top-th-12;
-  tip.className="tip "+(st.sel==="#ar"?"dn":below?"dn":"up");tip.style.left=x+"px";tip.style.top=y+"px";tip.style.setProperty("--ax",Math.max(14,Math.min(tw-14,cx-x))+"px");
+  if(st.sel==="#ar"){tip.className="tip ar";tip.style.left=Math.max(8,(innerWidth-tw)/2)+"px";tip.style.top=(TOPH+46)+"px";return}
+  tip.className="tip "+(below?"dn":"up");tip.style.left=x+"px";tip.style.top=y+"px";tip.style.setProperty("--ax",Math.max(14,Math.min(tw-14,cx-x))+"px");
   if(st.sel==="#ar")tip.style.setProperty("--ax",tw/2+"px");
 }
 
