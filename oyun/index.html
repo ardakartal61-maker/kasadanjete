@@ -2342,9 +2342,10 @@ function movePlayer(d){
   else if(ptr.on){const dx=ptr.x-PL.x,dy=ptr.y-PL.y,dist=Math.hypot(dx,dy),sp=Math.min(dist*5,pSpd*1.5);if(dist>2){PL.vx=dx/dist*sp;PL.vy=dy/dist*sp}else{PL.vx=PL.vy=0}}
   else if(manualHold>0){manualHold-=d;const k=Math.pow(.03,d);PL.vx*=k;PL.vy*=k}
   else{
-    PL.aiTimer-=d;if(PL.aiTimer<=0){PL.aiTimer=.55+rnd()*.65;PL.mode=rnd()<.78?"chase":"flank"}
+    PL.aiTimer-=d;if(PL.aiTimer<=0){const r=rnd();PL.mode=r<.55?"chase":r<.72?"flank":"roam";PL.aiTimer=PL.mode==="roam"?1.6+rnd()*1.2:.7+rnd()*.7;if(PL.mode==="roam")PL.wp={x:50+rnd()*(W-100),y:TOPH+60+rnd()*Math.max(80,H-TOPH-200)}}
     let dx,dy;
-    if(focus){const fx2=focus.x-PL.x,fy=focus.y-PL.y,dist=Math.hypot(fx2,fy)||1;dx=fx2/dist;dy=fy/dist;if(dist<100||PL.mode==="flank"){const b=dist<100?.85:.45;dx=dx*(1-b)+(-fy/dist)*b;dy=dy*(1-b)+(fx2/dist)*b}}
+    if(PL.mode==="roam"&&PL.wp){const wx=PL.wp.x-PL.x,wy=PL.wp.y-PL.y,wd=Math.hypot(wx,wy)||1;dx=wx/wd;dy=wy/wd;if(wd<40)PL.wp={x:50+rnd()*(W-100),y:TOPH+60+rnd()*Math.max(80,H-TOPH-200)}}
+    else if(focus){const fx2=focus.x-PL.x,fy=focus.y-PL.y,dist=Math.hypot(fx2,fy)||1;dx=fx2/dist;dy=fy/dist;if(dist<100||PL.mode==="flank"){const b=dist<100?.85:.45;dx=dx*(1-b)+(-fy/dist)*b;dy=dy*(1-b)+(fx2/dist)*b}}
     else{dx=(W/2-PL.x)/W;dy=(H*.7-PL.y)/H}
     {let bp=null,bd2=EVS&&EVS.x.id==="rain"?260:150;PU.concat(CUBES.filter(c=>!c.got)).forEach(p=>{const dd=Math.hypot(p.x-PL.x,p.y-PL.y);if(dd<bd2){bd2=dd;bp=p}});if(bp){dx+=(bp.x-PL.x)/bd2*1.1;dy+=(bp.y-PL.y)/bd2*1.1}}
     EB.forEach(b=>{if(!b.dodge)return;const rx=PL.x-b.x,ry=PL.y-b.y,dd=Math.hypot(rx,ry);if(dd>80||dd<1||rx*b.vx+ry*b.vy<=0)return;const s=Math.hypot(b.vx,b.vy),px=-b.vy/s,py=b.vx/s,side=(rx*px+ry*py)>=0?1:-1,w=(80-dd)/80*2.4;dx+=px*side*w;dy+=py*side*w});
@@ -2354,9 +2355,11 @@ function movePlayer(d){
   PL.x=Math.max(24,Math.min(W-24,PL.x+PL.vx*d));PL.y=Math.max(TOPH+20,Math.min(H-30,PL.y+PL.vy*d));
   const sp=Math.hypot(PL.vx,PL.vy);let th=PL.heading;
   const manual=!!(joyV&&(joyV.x||joyV.y))||ptr.on||manualHold>0;
-  if(focus){const ds=Math.hypot(focus.x-PL.x,focus.y-PL.y),tt=ds/(AGES[S.age].proj==="missile"?400:560),lx=focus.x+(focus.vx||0)*tt,ly=focus.y+(focus.vy||0)*tt;th=Math.atan2(lx-PL.x,-(ly-PL.y))*DEG}
+  const freeHd=(manual||PL.mode==="roam")&&sp>30;
+  if(freeHd){th=Math.atan2(PL.vx,-PL.vy)*DEG}
+  else if(focus){const ds=Math.hypot(focus.x-PL.x,focus.y-PL.y),tt=ds/(AGES[S.age].proj==="missile"?400:560),lx=focus.x+(focus.vx||0)*tt,ly=focus.y+(focus.vy||0)*tt;th=Math.atan2(lx-PL.x,-(ly-PL.y))*DEG}
   else if(sp>30)th=Math.atan2(PL.vx,-PL.vy)*DEG;else if(focus)th=Math.atan2(focus.x-PL.x,-(focus.y-PL.y))*DEG;
-  const df=(((th-PL.heading+540)%360)-180);PL.heading+=df*Math.min(1,d*(focus?22:10));PL.bank=(PL.bank||0)+((Math.max(-1,Math.min(1,df/40)))-(PL.bank||0))*Math.min(1,d*6);
+  const df=(((th-PL.heading+540)%360)-180);PL.heading+=df*Math.min(1,d*(focus&&!freeHd?22:8));PL.bank=(PL.bank||0)+((Math.max(-1,Math.min(1,df/40)))-(PL.bank||0))*Math.min(1,d*6);
   const r=PL.heading*RAD,sz=70*PL.alt,wx=Math.cos(r)*sz*.44,wy=Math.sin(r)*sz*.44,bx=-Math.sin(r)*sz*.05,by=Math.cos(r)*sz*.05;
   PL.tl.push({x:PL.x-wx+bx,y:PL.y-wy+by});PL.tr.push({x:PL.x+wx+bx,y:PL.y+wy+by});
   if(PL.tl.length>18){PL.tl.shift();PL.tr.shift()}
