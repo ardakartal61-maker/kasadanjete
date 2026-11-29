@@ -602,6 +602,10 @@ body.pOpen #panel{transform:translateY(0) scale(1);opacity:1}
 #pGrab{min-height:52px}
 .tip.ar{background:#0e1522e6;color:#fff;border:1px solid #f2b33d66;font-weight:700;font-size:12px;padding:7px 12px;border-radius:12px;max-width:min(86vw,320px);text-align:center;box-shadow:0 4px 14px #0007;backdrop-filter:blur(4px)}
 .tip.ar::after{display:none}.tip.ar small{color:#c7d2e3;font-weight:500}
+#up{position:relative;overflow:hidden}#up .upbar{position:absolute;left:0;bottom:0;height:3px;border-radius:0 2px 2px 0;opacity:.9}
+#up.ready{border:1.5px solid var(--uc)!important;background:color-mix(in srgb,var(--uc) 22%,#1b2537)!important;color:#fff!important;animation:upGlow 1.6s ease-in-out infinite}
+#up.ready small{color:#fff!important;opacity:.9}#up.ready b{color:var(--uc)}
+@keyframes upGlow{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--uc) 50%,transparent)}50%{box-shadow:0 0 14px 2px color-mix(in srgb,var(--uc) 55%,transparent)}}
 </style></head><body>
 <div id="app">
   <div id="topO">
@@ -1218,6 +1222,7 @@ function addXp(a){const k=A();if(S.kl[k]>=10)return;S.kx[k]+=a*xmul();while(S.kl
 const TU=[0,0,.1,.3,.6,1];const tuP=l=>S.age>=2?Math.round(TU[l]*(S.age-1)*100)/100:0;
 const cwRow=l=>{const r=CW[l].slice(),t=tuP(l);r[0]=Math.round((r[0]-t)*100)/100;r.push(t);return r};
 const maxDropT=()=>S.age>=2?6:5;
+const upGood=l=>{const r=cwRow(l);let t=0;for(let i=Math.min(5,(S.l+1));i<r.length;i++)t+=r[i];return Math.round(t)};
 const luckMin=()=>Math.min(maxDropT(),Math.max(1,S.l));
 function roll(){const w=cwRow(S.l);let r=rnd()*100,a=0;for(let i=0;i<w.length;i++){a+=w[i];if(r<a)return i}return 0}
 const mkey=x=>x.s+"|"+x.t+"|"+(x.s===5?x.k:"");
@@ -2759,7 +2764,12 @@ function draw(){
   $("stx").textContent=b?"Süre "+Math.max(0,Math.ceil(bossT))+"sn":S.farm?"Boss için güçlen":kills+"/"+quota()+" düşman";
   const on=b?(kills?8:0):Math.min(8,kills);$("stb").classList.toggle("boss",b);[...$("stb").children].forEach((c,i)=>c.className=i<on?"on":"");
   $("bossBtn").style.display=S.farm&&!activeDung?"block":"none";
-  const nx=S.l<5,u=$("up");u.innerHTML=nx?'<span>'+T[S.l+1][0]+' Kasa<small>'+cur("g",fmt(UC[S.l]))+'</small></span>':'<span>Maks. Kasa</span>';u.disabled=!nx||S.g<UC[S.l]||busy;
+  const nx=S.l<5,u=$("up"),rdy=nx&&S.g>=UC[S.l];
+  if(!nx)u.innerHTML='<span>Maks. Kasa</span>';
+  else if(rdy){const a=upGood(S.l),b=upGood(S.l+1);u.innerHTML='<span>'+ic("up")+' '+T[S.l+1][0]+' Kasaya Yükselt<small>'+T[S.l+1][0]+' ve üstü: %'+a+' → <b>%'+b+'</b></small></span>';
+    S.upSeen=S.upSeen||{};if(!S.upSeen[S.l]&&S.tut>=TUT.length){S.upSeen[S.l]=1;setTimeout(()=>toast(T[S.l+1][0]+" Kasa hazır! Yükselt: daha iyi parçalar "+(b/Math.max(a,1)>=2?Math.round(b/Math.max(a,1))+" kat":"çok")+" daha sık","up"),400)}}
+  else u.innerHTML='<span>'+T[S.l+1][0]+' Kasa<small>'+cur("g",fmt(S.g))+' / '+fmt(UC[S.l])+'</small></span><i class="upbar" style="width:'+Math.min(100,S.g/UC[S.l]*100)+'%;background:'+T[S.l+1][1]+'"></i>';
+  u.classList.toggle("ready",rdy);u.style.setProperty("--uc",nx?T[S.l+1][1]:"#888");u.disabled=!rdy||busy;
   const cr=$("cr");cr.innerHTML='<span>Kasa Aç<small>'+cur("m",fmt(cost()))+'</small></span>';cr.disabled=S.c<cost()||busy;
   const fc=$("fCrate");if(fc){fc.innerHTML=ic("box")+'<span>KASA AÇ<small>'+cur("m",fmt(cost()))+'</small></span>';fc.classList.toggle("lo",S.c<cost())}
   let t10=0;for(let i=0;i<10;i++)t10+=cst(i);const x=$("x10b");x.innerHTML='<span>x10 Seri<small>'+cur("m",fmt(t10))+'</small></span>';x.disabled=S.c<t10||busy;
