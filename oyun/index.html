@@ -1699,7 +1699,7 @@ const SPEND=[
   {id:"red",ic:"gift",nm:"Kırmızı Parça",d:900,bg:"linear-gradient(135deg,#ef5350,#8f1f1f)",desc:()=>"%100 Kırmızı · şans yok"},
   {id:"boostG",ic:"coin",nm:"2x Altın",d:120,bg:"linear-gradient(135deg,#f5c542,#a8740f)",desc:()=>boostLeft("bG")||"1 saat"},
   {id:"boostF",ic:"fuel",nm:"2x Yakıt",d:100,bg:"linear-gradient(135deg,#2aa7d8,#0b5a80)",desc:()=>boostLeft("bF")||"1 saat"},
-  {id:"tkt",ic:"ticket",nm:"3 Bilet",d:60,bg:"linear-gradient(135deg,#35c675,#1d8049)",desc:()=>"Zindan bileti"}
+  {id:"tkt",ic:"ticket",nm:"3 Bilet",d:300,bg:"linear-gradient(135deg,#35c675,#1d8049)",desc:()=>"Zindan bileti"}
 ];
 const boostOn=k=>(S[k]||0)>Date.now();
 const boostLeft=k=>boostOn(k)?"Aktif · "+fmtT((S[k]-Date.now())/1000):"";
