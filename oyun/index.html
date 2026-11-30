@@ -1064,7 +1064,7 @@ const KEY="kasa_ucagi_v11";
 // ===== v89: App Store köprüsü (native.js window.NB'yi kurar; tarayıcıda NB yok → demo akışı) =====
 const NBon=()=>!!(window.NB&&window.NB.on);
 function pid(k){if(k.startsWith("g:"))return["gems_100","gems_550","gems_1200"][+k.slice(2)];if(k.startsWith("set:"))return"set_"+k.slice(4);const id=k.slice(2);
-  if(id==="starter")return stDisc()?"starter_29":"starter_39";if(id==="noads")return fullDisc()?"full_59":"full_89";if(id.startsWith("leg_"))return id;if(id==="agepk")return"age_pack";if(id==="pig")return"piggy";return id}
+  if(id==="starter")return stDisc()?"starter_29":"starter_39";if(id==="noads")return fullDisc()?"full_59":"full_89";if(id.startsWith("leg_"))return id;if(id==="agepk")return"age_pack";if(id==="pig")return"piggy";if(id==="season")return"season_pass";return id}
 function payThen(k,grant){if(!NBon())return grant();NB.buy(pid(k),grant)}
 window.NBrestore=function(p){const gi=["gems_100","gems_550","gems_1200"].indexOf(p);if(gi>=0)doBuy("g:"+gi);else if(/^starter_/.test(p)){if(!S.bought.starter)doBuy("o:starter")}else if(p==="age_pack")doBuy("o:agepk");else if(p==="piggy")doBuy("o:pig");else if(/^full_/.test(p)){if(!S.full)doBuy("o:noads")}else if(/^leg_/.test(p)){const id=p.slice(4);if(!(S.legOwn||[]).includes(id))doBuy("o:"+p)}else if(/^set_/.test(p)){const x=CSETS.find(y=>"set_"+y.id===p);if(x&&setMissing(x).length){wearSet(x);renderAll()}}save()};
 const fresh=()=>({
@@ -1809,7 +1809,7 @@ function showSeason(){
    '<div class="xpb"><i style="width:'+(L>=SPL?100:(P.xp%SPX)/SPX*100)+'%"></i></div><div class="note" style="margin:4px 0 8px">'+(L>=SPL?"Sezon tamamlandı!":(P.xp%SPX)+"/"+SPX+" XP · Düşman, kasa ve görevlerden XP kazanılır")+'</div>'+
    '<div style="display:flex;gap:6px;font-size:10px;color:var(--mu);margin-bottom:2px"><span style="flex:1">Ücretsiz (üst) · Premium (alt)</span></div>'+
    '<div class="sp-track" id="spTr">'+Array.from({length:SPL},(_,i)=>'<div class="spc'+(i+1<=L?" reach":"")+'"><div class="lvn">'+(i+1)+'</div>'+cell(i+1,0)+cell(i+1,1)+'</div>').join("")+'</div>'+
-   '<div class="sh-act">'+(P.prem?'<button class="btn ok" data-sa="spall">Tümünü Topla</button>':'<button class="btn pri" data-sa="spbuy">'+ic("crown")+'<span>Premium Aç<small>₺149,99 (demo)</small></span></button><button class="btn" data-sa="spall">Topla</button>')+'</div>'+
+   '<div class="sh-act">'+(P.prem?'<button class="btn ok" data-sa="spall">Tümünü Topla</button>':'<button class="btn pri" data-sa="spbuy">'+ic("crown")+'<span>Premium Aç<small>₺149,99</small></span></button><button class="btn" data-sa="spall">Topla</button>')+'</div>'+
    (P.prem?'':'<div class="note">Premium: her seviyede ekstra elmas, Mor/Kırmızı sandıklar ve altın kaplama uçak efekti.</div>'));
   const tr=$("spTr");if(tr)tr.scrollLeft=Math.max(0,(L-2)*70);
 }
@@ -1869,8 +1869,8 @@ Object.assign(SA_EXT,{
   dmc(b){const i=+b.dataset.i,c=DMC[i];if(S.dm.ch.includes(i)||S.dm.pts<c.p)return;S.dm.ch.push(i);grant(c.r,"Görev sandığı");if(!c.r.pur)showMissions()},
   spc(b){if(spClaim(+b.dataset.l,b.dataset.p==="1")){save();if($("sheet").classList.contains("on"))showSeason()}},
   spall(){const L=spLv();let n=0,crate=null;for(let l=1;l<=L;l++)for(const p of[0,1]){const r=spRew(l,p),arr=p?S.sp.cp:S.sp.cf;if(arr.includes(l)||(p&&!S.sp.prem))continue;if(r.key||r.pur||r.red){crate=crate||[l,p];continue}spClaim(l,p);n++}if(crate)spClaim(crate[0],!!crate[1]);else{save();showSeason()}if(!n&&!crate)toast("Toplanacak ödül yok","trophy")},
-  spbuy(){openSheet('<div style="text-align:center"><b style="font-size:16px">Sezon Kartı Premium</b><div class="tmr">₺149,99</div><div class="note">Demo mod: ödeme alınmaz.</div></div><div class="sh-act"><button class="btn ok" data-sa="spok">Satın Al (Demo)</button><button class="btn" data-sa="x">Vazgeç</button></div>')},
-  spok(){S.sp.prem=true;S.skinGold=1;toast("Premium sezon kartı açıldı!","crown");beep(6,.4);setTimeout(()=>beep(9,.4),120);save();showSeason()},
+  spbuy(){openSheet('<div style="text-align:center"><b style="font-size:16px">Sezon Kartı Premium</b><div class="tmr">₺149,99</div>'+(NBon()?'':'<div class="note">Demo mod: ödeme alınmaz.</div>')+'</div><div class="sh-act"><button class="btn ok" data-sa="spok">Satın Al (Demo)</button><button class="btn" data-sa="x">Vazgeç</button></div>')},
+  spok(){payThen("o:season",()=>{S.sp.prem=true;S.skinGold=1;toast("Premium sezon kartı açıldı!","crown");beep(6,.4);setTimeout(()=>beep(9,.4),120);save();showSeason()})},
   whf(b){if(!whFree()||whSpin)return;S.wh.day=today();b.disabled=true;spinWheel()},
   wha(){if(whSpin||!adOk("wheel"))return;watchAd("wheel",()=>{showWheel();setTimeout(spinWheel,250)})}
 });
